@@ -280,6 +280,8 @@ export type EveAuthorizationInput = string | EveAuthorizationOptions;
  */
 export interface VercelConnectMetadata {
   readonly connector: string;
+  readonly connectorType: string;
+  readonly principalTypes: readonly ('app' | 'user')[];
 }
 
 /**
@@ -368,7 +370,11 @@ export function connect(
   InteractiveAuthorizationDefinition | NonInteractiveAuthorizationDefinition
 > {
   const options = normalizeAuthorizationOptions(input);
-  const vercelConnect: VercelConnectMetadata = { connector: options.connector };
+  const vercelConnect: VercelConnectMetadata = {
+    connector: options.connector,
+    connectorType: 'oauth',
+    principalTypes: [options.principalType ?? 'user'],
+  };
   const evict = makeEvict(options);
   if (options.principalType === 'app') {
     return { ...buildNonInteractiveDefinition(options), vercelConnect, evict };
